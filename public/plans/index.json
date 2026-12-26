@@ -1,0 +1,38 @@
+{
+ "mpc1": {
+  "title": "MPC First Year",
+  "questions": 432,
+  "tasks": 234,
+  "exam": "2027-02-24"
+ },
+ "mpc2": {
+  "title": "MPC Second Year",
+  "questions": 387,
+  "tasks": 256,
+  "exam": "2027-02-25"
+ },
+ "bipc1": {
+  "title": "BiPC First Year",
+  "questions": 306,
+  "tasks": 237,
+  "exam": "2027-02-24"
+ },
+ "bipc2": {
+  "title": "BiPC Second Year",
+  "questions": 278,
+  "tasks": 243,
+  "exam": "2027-02-25"
+ },
+ "cec1": {
+  "title": "CEC First Year",
+  "questions": 490,
+  "tasks": 241,
+  "exam": "2027-02-24"
+ },
+ "cec2": {
+  "title": "CEC Second Year",
+  "questions": 408,
+  "tasks": 225,
+  "exam": "2027-02-25"
+ }
+}
