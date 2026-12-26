@@ -21,7 +21,7 @@ function draw() {
     + (tab === 'login' ? `<form id="fm" novalidate>${field('phone', 'Mobile number', TEL + ' autocomplete="username"')}${field('pin', '4-digit PIN', PIN + ' autocomplete="current-password"')}
       <p id="er" role="alert"></p><div class="rw"><button class="a">Log in</button></div><p><a href="${wa('Hello, I forgot my PIN for the 60-day study app. My name and mobile number are: ')}">Forgot your PIN? Message us on WhatsApp</a></p></form>`
     : `<form id="fm" novalidate><p class="m" style="margin-top:14px">Free. It keeps your ticks safe if you change your phone.</p>${details(planned)}
-      ${field('phone', 'Your mobile number', TEL + ' autocomplete="username"', 'You log in with this number. We do not send an OTP. We may message you here about your study plan.')}
+      ${field('phone', 'Your mobile number', TEL + ' autocomplete="username"', 'You log in with this number. We do not send an OTP. Give your real number: we may message you here about your study plan.')}
       ${field('pin', 'Choose a 4-digit PIN', PIN + ' autocomplete="new-password"', 'Do not use your ATM or UPI PIN.')}${parent('')}
       <label class="ck" for="guardian_ok"><input type="checkbox" id="guardian_ok" name="guardian_ok"><span>I am 18 or older, or my parent or guardian agrees that I make this account. I have read the <a href="/privacy" target="_blank">privacy page</a>.</span></label>
       <p id="er" role="alert"></p><div class="rw"><button class="a">Create account</button></div></form>`);
@@ -33,12 +33,11 @@ function account() {
   $('v').innerHTML = `${hi ? greeting.html(hi, me) : ''}<h2>${esc(me.name)}</h2><p class="m">Logged in with ${esc(me.phone)}</p>
     <div class="rw">${plan ? `<a class="a" href="/${plan}">Open today’s tasks</a>` : '<a class="a" href="/">See the plans</a>'}<button class="a o" data-out>Log out</button></div><p id="om" role="status"></p>
     ${plan ? '' : `<p class="nt">There is no 60-day plan for ${esc(me.grp)} yet. You can still use the guides of other groups.</p>`}
-    <h3 style="margin-top:34px">My details</h3><form id="fm" novalidate>${details(me)}${parent(me.parent_phone)}<p id="er" role="alert"></p><div class="rw"><button class="a">Save details</button></div></form>
-    <h3 style="margin-top:40px">Delete my account</h3><p>This removes your details and all your ticks. It cannot be undone.</p><div class="rw" id="del"><button class="a d" data-del>Delete account</button></div>`;
+    <h3 style="margin-top:34px">My details</h3><form id="fm" novalidate>${details(me)}${parent(me.parent_phone)}<p id="er" role="alert"></p><div class="rw"><button class="a">Save details</button></div></form>`;
 }
 
 function fail(r) {
-  const id = { weak_pin: 'pin', parent_same: 'parent_phone', guardian: 'guardian_ok', exists: 'phone' }[r.error] || r.error, el = $('fm').elements[id];
+  const id = { weak_pin: 'pin', parent_same: 'parent_phone', fake_phone: 'phone', fake_parent: 'parent_phone', guardian: 'guardian_ok', exists: 'phone' }[r.error] || r.error, el = $('fm').elements[id];
   $('er').innerHTML = `<span class="er">${esc(message(r))}</span>`;
   if (el) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'er'); el.closest('.ck') || el.insertAdjacentElement('afterend', $('er')); el.focus(); }
 }
@@ -72,9 +71,7 @@ document.addEventListener('click', async e => {
     const r = await api('logout');
     if (r.error) { b.disabled = false; $('om').innerHTML = `<span class="er">${esc(message(r))}</span>`; return; }
     forget(); me = null; tab = 'login'; draw();
-  } else if ('del' in d) $('del').innerHTML = '<button class="a d" data-yes>Yes, delete everything</button><button class="a o" data-no>Keep my account</button>';
-  else if ('no' in d) $('del').innerHTML = '<button class="a d" data-del>Delete account</button>';
-  else if ('yes' in d) { b.disabled = true; const r = await api('delete_me'); if (r.ok) { forget(); location.href = '/'; } else { b.disabled = false; b.textContent = 'Could not delete. Try again'; } }
+  }
 });
 
 const r = await api('me'); me = r.me || null; draw();

@@ -23,7 +23,8 @@ const MSG = {
   busy: 'Too many tries from this network. Please try again after some time.', wrong: 'The mobile number or PIN is not correct.',
   exists: 'This number already has an account. Log in instead.', login: 'You have been logged out. Please log in again.',
   name: 'Write your full name.', college: 'Write your college name.', area: 'Write your area.', year: 'Choose your year.', grp: 'Choose your group.',
-  phone: 'Enter a 10-digit mobile number.', parent_phone: 'Enter a 10-digit mobile number, or leave it empty.', parent_same: 'This must be your parent’s number, not your own.',
+  phone: 'Enter a 10-digit mobile number.', parent_phone: 'Enter a 10-digit mobile number, or leave it empty.', fake_phone: 'This does not look like a real mobile number. Enter the number you use.', fake_parent: 'This does not look like a real mobile number. Enter your parent’s real number, or leave it empty.',
+  parent_same: 'This must be your parent’s number, not your own.',
   pin: 'The PIN must be 4 digits.', weak_pin: 'That PIN is too easy to guess. Choose another.', guardian: 'Please tick this box to continue.',
   cookie: 'Your number and PIN are correct, but this browser is not keeping you logged in. Allow cookies, or open this page in Chrome and log in there.',
 };

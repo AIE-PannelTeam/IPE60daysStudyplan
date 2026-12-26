@@ -155,7 +155,7 @@ document.addEventListener('click', async e => {
     if ((act === 'delete' || act === 'reset_pin') && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = act === 'delete' ? 'Tap again to delete for ever' : 'Tap again: the old PIN stops working'; return; }
     b.disabled = true;
     const r = await api('admin_act', { action: act, id: s.id, value: val || '' });
-    if (r.error) return r.error === 'login' ? ($('dg').close(), login('Please log in again.')) : detail(s, `<span class="er">${r.error === 'gone' ? 'This student has deleted the account.' : esc(message(r))}</span>`);
+    if (r.error) return r.error === 'login' ? ($('dg').close(), login('Please log in again.')) : detail(s, `<span class="er">${r.error === 'gone' ? 'This account no longer exists.' : esc(message(r))}</span>`);
     if (act === 'delete') { D.students = D.students.filter(x => x !== s); $('dg').close(); return page(); }
     if (act === 'consent') { s.consent = val; s.consent_by = D.admin; s.consent_at = D.today; list(); return detail(s); }
     detail(s, `<p>New PIN, shown only now:</p><b class="pin">${esc(r.pin)}</b><p>Give it only on a call to ${esc(s.phone)}, so that nobody else can take the account.</p>`);

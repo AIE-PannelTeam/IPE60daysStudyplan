@@ -59,7 +59,6 @@ export async function POST(request) {
       case 'sync': return reply(await rpc('app_sync', { p_token: mine, p_plan: str(b.plan, 10), p_changes: b.changes && typeof b.changes === 'object' ? b.changes : null }));
       case 'update': return reply(await rpc('app_update', { p_token: mine, p: details() }));
       case 'logout': await rpc('app_logout', { p_token: mine }); return reply({ ok: true }, 200, cookie(STUDENT, '', 0));
-      case 'delete_me': { const r = await rpc('app_delete_me', { p_token: mine }); return reply(r, 200, r.ok ? cookie(STUDENT, '', 0) : undefined); }
       case 'admin_login': {
         const token = randomBytes(32).toString('base64url');
         const r = await rpc('app_admin_login', { p_user: str(b.user, 40), p_pass: str(b.pass), p_ip: ip, p_token: sha(token) });

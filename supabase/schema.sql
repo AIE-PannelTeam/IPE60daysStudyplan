@@ -100,6 +100,16 @@ $$ select pin ~ '^(.)\1{3}$'
        or position(pin in '09876543210') > 0
        or pin = right(phone, 4) $$;
 
+-- True for numbers people make up: 9999999999, 9898989898, 9876543210, 9000000001, 9012390123.
+-- It cannot prove that a number is in use or belongs to the student; only a code sent to the phone can.
+create or replace function public.app_fake_phone(p text) returns boolean
+language sql immutable set search_path = '' as
+$$ select p ~ '(.)\1{5}'                                                          -- the same digit 6 times in a row
+       or p ~ '^(.{5})\1$'                                                       -- the same 5 digits twice
+       or (select count(distinct c) from regexp_split_to_table(p, '') as c) <= 2 -- only one or two different digits
+       or exists (select from generate_series(1, 5) as i                         -- 6 digits counting up or down
+                  where position(substr(p, i, 6) in '01234567890') > 0 or position(substr(p, i, 6) in '09876543210') > 0) $$;
+
 -- True when this connection made too many tries in the last hour. Limits are high
 -- because many phones on one mobile network or college wifi share an address.
 create or replace function public.app_too_many(p_ip text, p_kind text, p_max int) returns boolean
@@ -139,6 +149,7 @@ $$ select case
      when coalesce(p->>'year', '') not in ('1','2') then 'year'
      when coalesce(p->>'grp', '') not in ('MPC','BiPC','CEC','MEC','ACE','HEC','Other') then 'grp'
      when coalesce(p->>'parent_phone', '') <> '' and p->>'parent_phone' !~ '^[6-9][0-9]{9}$' then 'parent_phone'
+     when coalesce(p->>'parent_phone', '') <> '' and public.app_fake_phone(p->>'parent_phone') then 'fake_parent'
    end $$;
 
 -- ---------- students ----------
@@ -153,6 +164,7 @@ begin
   e := public.app_check_details(p);
   if e is not null then return jsonb_build_object('error', e); end if;
   if v_phone !~ '^[6-9][0-9]{9}$' then return '{"error":"phone"}'; end if;
+  if public.app_fake_phone(v_phone) then return '{"error":"fake_phone"}'; end if;
   if v_parent = v_phone then return '{"error":"parent_same"}'; end if;
   if v_pin !~ '^[0-9]{4}$' then return '{"error":"pin"}'; end if;
   if public.app_weak_pin(v_pin, v_phone) then return '{"error":"weak_pin"}'; end if;
@@ -231,14 +243,8 @@ begin
   return jsonb_build_object('me', public.app_profile(v_id));
 end $$;
 
-create or replace function public.app_delete_me(p_token text) returns jsonb
-language plpgsql set search_path = '' as $$
-declare v_id uuid := public.app_student(p_token);
-begin
-  if v_id is null then return '{"error":"login"}'; end if;
-  delete from public.students where id = v_id;
-  return '{"ok":true}';
-end $$;
+-- Students cannot delete an account themselves; an admin does it when asked.
+drop function if exists public.app_delete_me(text);
 
 -- p_changes = {"t":{"A1V1":1},"q":{"A1V2":1},"s":{"A1V3":0}}; 0 removes the mark.
 -- t: day tasks, q: single questions, s: starred questions, r: old chapter marks,
